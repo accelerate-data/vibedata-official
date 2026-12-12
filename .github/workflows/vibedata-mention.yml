@@ -1,0 +1,111 @@
+# Tag Vibedata (docs/design/domain-ci-release D32; VD-8904). A repository writer who tags `@vibedata <request>` in a pull-request
+# comment gets the request forwarded to the work Intent that owns the pull request's branch. The runner (`vibedata-domain-ci
+# vibedata-mention`) makes the final whole-word match and does every lookup, create, provision and send itself, over Vibedata's
+# REST API; no mention Intent and no LLM dispatcher sit in front of it. The caller's job `if` is only a cheap pre-filter.
+#
+# Called by the Domain's `.github/workflows/vibedata-mention.yml`, a stub with no step that `/install-ci` writes from the
+# package's `mention.yml` template:
+#
+#   on: { issue_comment: { types: [created] } }
+#   jobs:
+#     mention:
+#       if: <the gate>
+#       uses: accelerate-data/vibedata-official/.github/workflows/vibedata-mention.yml@domain-ci/vX.Y.Z
+#
+# Only a plain pull-request comment (`issue_comment`) works. A comment runs as the default branch holds it, so the `config` job
+# reads the Vibedata URL, the Domain ID and the name of the one Secret from the default branch's `.workflow/ci-config.yml`, never
+# from the pull request. The Secret, a Vibedata personal access token, lives in the `vibedata-mention` environment, limited to the
+# default branch: `pull_request_review` and `pull_request_review_comment` run under the pull request's merge ref, so that
+# environment releases them nothing, and the stub carries no such trigger.
+name: Tag Vibedata
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Runner label every job runs on; GitHub-hosted ubuntu-latest unless the Domain's caller names another.
+        type: string
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+env:
+  VIBEDATA_RELEASE: "1.4.0rc3"
+
+jobs:
+  config:
+    name: config
+    runs-on: ${{ inputs.runner }}
+    permissions:
+      contents: read
+    outputs:
+      studio_base_url: ${{ steps.read.outputs.STUDIO_BASE_URL }}
+      vd_domain_id: ${{ steps.read.outputs.VD_DOMAIN_ID }}
+      vibedata_pat: ${{ steps.read.outputs.VIBEDATA_PAT_VAR }}
+    steps:
+      # The default branch's file only: the pull request's own copy never names the URL or the Secret.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .workflow/ci-config.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      # sed, as the CI caller does: no install, no Vibedata code. The Secret's name defaults to VIBEDATA_PAT.
+      - id: read
+        run: |
+          for key in STUDIO_BASE_URL VD_DOMAIN_ID VIBEDATA_PAT_VAR; do
+            value=$(sed -n -E "s/^${key}:[[:space:]]*[\"']?([^\"'#[:space:]]*).*/\1/p" .workflow/ci-config.yml | head -n 1)
+            if [ "$key" = VIBEDATA_PAT_VAR ] && [ -z "$value" ]; then value=VIBEDATA_PAT; fi
+            echo "${key}=${value}" >> "$GITHUB_OUTPUT"
+          done
+
+  mention:
+    name: mention
+    needs: config
+    runs-on: ${{ inputs.runner }}
+    # Releases the Secret to default-branch runs only (the environment's deployment branch rule).
+    environment: vibedata-mention
+    # Every Vibedata call in this runner is a bounded REST round trip, not an agent session: worst case is the provisioning retry
+    # budget (3 attempts x 90s) plus a handful of 20s calls and the GitHub reads. 10 minutes leaves headroom for startup.
+    timeout-minutes: 10
+    permissions:
+      contents: read # the checkout of the default branch's requirements
+      pull-requests: write # reading the pull request, the reaction and replies
+      actions: read # reading the environment's branch rule
+    steps:
+      # A comment event runs on the default branch: the engine is installed from its requirements.txt, never pull-request code.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      # Only the engine: the runner needs the standard library and `gh`, not the Domain's dbt and platform packages.
+      - id: vd-python
+        run: python -c 'import sys; print("version=%d.%d" % sys.version_info[:2])' >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: "0.9.30"
+          enable-cache: true
+          ignore-nothing-to-cache: true
+          prune-cache: false
+          cache-dependency-glob: requirements.txt
+          cache-suffix: python-${{ steps.vd-python.outputs.version }}
+      - run: |
+          ci=$(grep -Ei '^[[:space:]]*vibedata[-_.]domain[-_.]ci([^A-Za-z0-9_.-]|$)' requirements.txt 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' || true)
+          if [ -z "$ci" ]; then
+            echo "::error title=requirements.txt::root requirements.txt has no vibedata-domain-ci line; ci / verdict installs the engine at the version that line pins."
+            exit 1
+          fi
+          yaml=$(grep -Ei '^[[:space:]]*py[-_.]?yaml([^A-Za-z0-9_.-]|$)' requirements.txt | head -n 1 | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' || true)
+          uv pip install --system --no-deps "$ci" "${yaml:-pyyaml}"
+      # The tagged item is read from GITHUB_EVENT_PATH, never interpolated into shell. The run logs an outcome code only.
+      - name: Dispatch the tag to its work Intent
+        env:
+          STUDIO: ${{ needs.config.outputs.studio_base_url }}
+          DOMAIN_ID: ${{ needs.config.outputs.vd_domain_id }}
+          PAT_SECRET: ${{ needs.config.outputs.vibedata_pat }}
+          PAT: ${{ secrets[needs.config.outputs.vibedata_pat] }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vibedata-domain-ci vibedata-mention
