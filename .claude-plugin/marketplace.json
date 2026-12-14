@@ -3,7 +3,7 @@
   "owner": { "name": "accelerate-data" },
   "metadata": {
     "description": "Skills and plugins for customizing vibedata data engineering agents across Microsoft Fabric, dbt, dlt, and Databricks",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
@@ -71,6 +71,12 @@
       },
       "author": { "name": "Microsoft" },
       "keywords": ["fabric", "microsoft-fabric", "semantic-model", "medallion", "data-warehouse"]
+    },
+    {
+      "name": "studio-setup",
+      "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, with ready-to-paste fix commands for each problem",
+      "license": "Elastic-2.0",
+      "source": "./plugins/studio-setup"
     },
     {
       "name": "vibedata-dbt-skills",

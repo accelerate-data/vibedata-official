@@ -1,0 +1,16 @@
+{
+  "name": "studio-setup",
+  "version": "0.1.0",
+  "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, run days ahead so fixes that need other teams start early.",
+  "author": {
+    "name": "accelerate-data"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Studio Setup",
+    "shortDescription": "Check a cloud account is ready for a Studio install.",
+    "developerName": "Accelerate Data",
+    "category": "Data Engineering",
+    "capabilities": []
+  }
+}

@@ -50,6 +50,13 @@
         "author": "Microsoft"
       },
       {
+        "name": "studio-setup",
+        "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, with ready-to-paste fix commands for each problem",
+        "license": "Elastic-2.0",
+        "source": "in-repo",
+        "install": "/plugin install studio-setup@vibedata-plugins-official"
+      },
+      {
         "name": "vibedata-dbt-skills",
         "description": "Customize vibedata dbt agents with Fabric modeling, snapshot, semantic layer, and Elementary quality standards",
         "license": "Elastic-2.0",
@@ -119,6 +126,12 @@
         "description": "Microsoft Fabric MCP Server setup and usage \u2014 provides AI agents with access to Fabric public APIs, item definitions, OneLake data operations, and best-practice guidance. Use when configuring the Fabric MCP Server for Claude Code or other AI clients.",
         "plugin": "fabric-cli",
         "path": "plugins/fabric-cli/skills/fabric-mcp"
+      },
+      {
+        "name": "checking-cloud-account",
+        "description": "Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Studio or Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough.",
+        "plugin": "studio-setup",
+        "path": "plugins/studio-setup/skills/checking-cloud-account"
       },
       {
         "name": "dbt-fabric-patterns",

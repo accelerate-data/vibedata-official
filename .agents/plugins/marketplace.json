@@ -82,6 +82,18 @@
       "category": "Data Engineering"
     },
     {
+      "name": "studio-setup",
+      "source": {
+        "source": "local",
+        "path": "./plugins/studio-setup"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Data Engineering"
+    },
+    {
       "name": "vibedata-dbt-skills",
       "source": {
         "source": "local",

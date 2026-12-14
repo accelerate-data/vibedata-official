@@ -1,0 +1,25 @@
+# Google Cloud checks
+
+Source: `docs/user-guide/install/google-cloud.md`; the lists mirror `cli/cloud-installer/src/server/preflight/gcp-preflight.ts`
+and `cli/cloud-installer/src/server/gcp/requirements.ts`.
+
+| Check id                        | What it means                                                                                                                                                                         | If not PASS, ask                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `gcp.signin.account`            | `gcloud` is on PATH with an active account that can still issue an access token. A listed account whose login has expired is UNKNOWN here.                                            | The user runs `gcloud auth login`.                                                                      |
+| `gcp.project.active`            | The project exists and is ACTIVE. Google answers the same for a missing project and one you may not see, so a failed read is UNKNOWN.                                                 | The user checks the id; a project Owner grants access.                                                  |
+| `gcp.billing.enabled`           | A billing account is linked. Without one nothing is created.                                                                                                                          | A billing admin links one.                                                                              |
+| `gcp.permissions.role`          | `projects.testIamPermissions` with the role file's permissions (https://docs.getvibedata.ai/gcp-installer-role.yaml).                                                                 | A project Owner creates the custom role from the file and binds it to the user. Owner holds everything. |
+| `gcp.services.enabled`          | The required APIs are on. WARN when the caller may enable them (the install does it); FAIL when not. Billing, org policy and quotas APIs only affect the checks, so they never block. | A project Owner runs the `gcloud services enable` command shown.                                        |
+| `gcp.machine-type.offered`      | The type is offered in the region's zones and is x86_64, at least 4 vCPU and 16 GiB, not shared-core or accelerated.                                                                  | The user picks another type or region.                                                                  |
+| `gcp.quota.cpus`                | Regional family CPU quota (for example `E2_CPUS`, else `CPUS`) and `CPUS_ALL_REGIONS` have room for nodes x vCPUs.                                                                    | A project Owner or quota admin requests an increase.                                                    |
+| `gcp.estate.other-installation` | Another Vibedata cluster in the project (WARN). Both share one Google identity and can read each other's secrets.                                                                     | The user: one project per installation, or accept the risk.                                             |
+
+Each result that a command can fix carries it in `commands` (text only, built from values the run found): sign-in, the installer role create and bind (bindings use `--condition=None`; a local `--role-file` is named by its basename), the service-usage binding, enabling APIs (the machine type and quota UNKNOWN results carry the Compute enable when that API is off), restoring a project pending deletion (`gcloud projects undelete`), and CPU quota preferences. Billing, a machine type that is not offered or unsuitable, and estate results carry none.
+
+## Traps
+
+- Not tested by design, as in the installer: bucket-level permissions (Google's project test never answers them), `cloudkms.*` (checked on the customer's key, which may be in another project), the enable permission (asked only when a service is off), Cloud DNS with `--free-address`, own-network and address-list permissions unless `--own-network` / `--address-list`.
+- Permissions Google rejects as invalid for a project are dropped, retried a bounded number of times, and listed as not testable (WARN).
+- The installer also checks Filestore zone and quota, the load balancer quotas and organization policy. These are not repeated here; the Cloud Installer reports them.
+- The Owner role holds every permission the install needs, so an Owner who sees a missing permission has a deny or a custom-role oddity worth escalating.
+- The permission test needs a token from `gcloud auth print-access-token`. It is held in memory only. If it fails ("reauthentication failed"), the user runs `gcloud auth login`.
