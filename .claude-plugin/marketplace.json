@@ -74,7 +74,7 @@
     },
     {
       "name": "studio-setup",
-      "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, with ready-to-paste fix commands for each problem",
+      "description": "Checks that an Azure, AWS or Google Cloud account is ready for a Studio install, and installs Studio from the Azure Marketplace: prerequisites, a watched run, and a log zip and support email when it fails",
       "license": "Elastic-2.0",
       "source": "./plugins/studio-setup"
     },

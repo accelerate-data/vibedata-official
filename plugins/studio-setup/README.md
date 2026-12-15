@@ -1,8 +1,25 @@
 # studio-setup
 
-A Claude Code plugin with one skill, `checking-cloud-account`. It checks that an
-Azure subscription, AWS account or Google Cloud project is ready for a Studio
-install, using the cloud CLI you are already signed in to. Every check only reads.
+A Claude Code plugin with four skills:
+
+- `checking-cloud-account` checks that an Azure subscription, AWS account or
+  Google Cloud project is ready for a Studio install, using the cloud CLI you are
+  already signed in to. Every check only reads.
+- `preparing-studio-install` starts an install from the Azure Marketplace with the
+  Azure CLI. It finds existing installs, proposes the recommended choices and keeps
+  every option open. It checks the prerequisites of each chosen option, and makes
+  the ones you approve.
+- `installing-studio` creates the install after your approval. Your system's
+  password box asks for the bootstrap key, so the key never reaches the agent. It
+  watches the run until Studio is ready.
+- `troubleshooting-studio-install` handles a failed install. It packs every log
+  into one zip, names the likely cause and who fixes it, and drafts the support
+  email. Cleanup comes last.
+
+Each install skill first reads where the install really is in Azure, so you can
+start at any step, also in a new chat. The skills split by step, not by cloud:
+each keeps one `references/<cloud>.md`, and a new cloud adds a reference there and
+a script in `installing-studio/scripts/`. Only Azure installs today.
 
 It is for field engineers and for customers before they install. Run it days
 ahead: the fixes it finds (a role, a quota, a billing setting) usually need
@@ -21,13 +38,14 @@ From the vibedata official marketplace:
 /plugin install studio-setup@vibedata-plugins-official
 ```
 
-Then ask: "check my Azure subscription for a Studio install".
+Then ask: "check my Azure subscription for a Studio install", or "install
+Studio from the Azure Marketplace".
 
 ## What you need
 
-Python 3.11 or later, and the CLI for the cloud you check (`az`, `aws` or
-`gcloud`), signed in by you. The scripts are in
-`skills/checking-cloud-account/scripts/` and can be run directly; each has `--help`.
+Python 3.9 or later (the `python3` macOS ships), and the CLI for the cloud you check (`az`, `aws` or
+`gcloud`), signed in by you. The scripts are in each skill's `scripts/` folder
+and can be run directly; each has `--help`.
 
 ## Examples
 

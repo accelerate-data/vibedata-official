@@ -32,6 +32,10 @@ while fixes that need other teams can still be requested.
 - `FAIL` blocks the install. `WARN` works but needs attention. `UNKNOWN` means the read failed or was refused, so nothing is proven either way. When the check stops at sign-in or a result is UNKNOWN, do not answer "no" or "not yet" to whether the account is ready: say it could not be checked, and why. `MANUAL` cannot be checked from the CLI: relay who must confirm what.
 - Exit code: 0 clean, 1 any FAIL, 2 any UNKNOWN and no FAIL. Exit 0 means none of these checks found a blocker, not that the install will pass: the Cloud Installer checks more (Filestore and address quotas on Google Cloud, DNS, and others listed in the references).
 
+## Installing
+
+To install Studio from the Azure Marketplace, use the `preparing-studio-install` skill: it runs this check again with the install choices. This skill stays read-only.
+
 ## Rules
 
 - Never run a command that changes the account, even to fix a finding. Propose the change for the user or their admin; show a command only as text: the `commands` a result carries, verbatim; when a result has none, a command named in its `fix` text, as written there; and a command the `fix` names as the alternative to one in `commands` (for example `gcloud iam roles update` when the role exists), as written in the `fix`. Never compose a command of your own.
