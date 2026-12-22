@@ -51,7 +51,7 @@
       },
       {
         "name": "studio-setup",
-        "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, with ready-to-paste fix commands for each problem",
+        "description": "Checks that an Azure, AWS or Google Cloud account is ready for a Vibedata install, and installs Vibedata from the Azure Marketplace with the Azure CLI",
         "license": "Elastic-2.0",
         "source": "in-repo",
         "install": "/plugin install studio-setup@vibedata-plugins-official"
@@ -129,9 +129,27 @@
       },
       {
         "name": "checking-cloud-account",
-        "description": "Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Studio or Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough.",
+        "description": "Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough.",
         "plugin": "studio-setup",
         "path": "plugins/studio-setup/skills/checking-cloud-account"
+      },
+      {
+        "name": "installing-studio",
+        "description": "Use when a Vibedata install is ready to start because its prerequisites passed, or someone wants to start, watch, follow or check the progress of a running install (the Azure Marketplace today).",
+        "plugin": "studio-setup",
+        "path": "plugins/studio-setup/skills/installing-studio"
+      },
+      {
+        "name": "preparing-studio-install",
+        "description": "Use when someone wants to install, deploy, launch or set up Vibedata in their cloud (the Azure Marketplace today), at the start - finding existing installs, choosing the options, and checking or making every prerequisite before the install starts.",
+        "plugin": "studio-setup",
+        "path": "plugins/studio-setup/skills/preparing-studio-install"
+      },
+      {
+        "name": "troubleshooting-studio-install",
+        "description": "Use when a Vibedata install failed or seems stuck, or someone wants an install's logs, why it failed, a support email, whether to Repair, or to clean up a failed or old install (the Azure Marketplace today).",
+        "plugin": "studio-setup",
+        "path": "plugins/studio-setup/skills/troubleshooting-studio-install"
       },
       {
         "name": "dbt-fabric-patterns",

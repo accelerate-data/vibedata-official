@@ -65,7 +65,7 @@ edit them by hand. CI fails when they are stale.
 | Catalog | Entries | Browse |
 | --- | --- | --- |
 | Plugins | 10 | [catalog/plugins.md](catalog/plugins.md) |
-| Skills | 15 | [catalog/skills.md](catalog/skills.md) |
+| Skills | 18 | [catalog/skills.md](catalog/skills.md) |
 | Recipes | 55 | [catalog/recipes.md](catalog/recipes.md) |
 | Connector sources | 1 | [catalog/connectors.md](catalog/connectors.md) |
 | Themes | 9 | [catalog/themes.md](catalog/themes.md) |
@@ -86,7 +86,7 @@ at your own risk. vibedata does not review each upstream change.
 | `dbt-migration` | Migrating dbt projects — dbt Core to the Fusion engine, or across data platforms | Apache-2.0 | `/plugin install dbt-migration@vibedata-plugins-official` |
 | `fabric-cli` | Microsoft Fabric CLI operations — workspace management, notebook execution, pipeline orchestration, OneLake file I/O, lakehouse tables, and MCP server integration | Elastic-2.0 | `/plugin install fabric-cli@vibedata-plugins-official` |
 | `fabric-skills` | Microsoft Skills for Fabric — semantic model authoring, Spark and warehouse CLI operations, migration, and end-to-end medallion architecture | MIT | `/plugin install fabric-skills@vibedata-plugins-official` |
-| `studio-setup` | Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, with ready-to-paste fix commands for each problem | Elastic-2.0 | `/plugin install studio-setup@vibedata-plugins-official` |
+| `studio-setup` | Checks that an Azure, AWS or Google Cloud account is ready for a Vibedata install, and installs Vibedata from the Azure Marketplace with the Azure CLI | Elastic-2.0 | `/plugin install studio-setup@vibedata-plugins-official` |
 | `vibedata-dbt-skills` | Customize vibedata dbt agents with Fabric modeling, snapshot, semantic layer, and Elementary quality standards | Elastic-2.0 | `/plugin install vibedata-dbt-skills@vibedata-plugins-official` |
 | `vibedata-dlt-skills` | Customize vibedata ingestion agents with dlt REST API standards for ADLS Gen2, OneLake, and Fabric lakehouses | Elastic-2.0 | `/plugin install vibedata-dlt-skills@vibedata-plugins-official` |
 | `vibedata-repo-skills` | Onboard repositories for VibeData with preserved instructions, mapped context, and explicit readiness. | Elastic-2.0 | `/plugin install vibedata-repo-skills@vibedata-plugins-official` |
@@ -107,7 +107,10 @@ Standalone skills that are not tied to a plugin bundle live in [`skills/`](./ski
 | `fabric-cli-onelake` | fabric-cli | Fabric CLI OneLake file operations — upload, download, copy, move, list, create, and delete files and folders in OneLake storage. Use when working with files inside Lakehouse Files/ or Tables/ paths. |
 | `fabric-cli-pipeline` | fabric-cli | Fabric CLI data pipeline operations — list, create, run with parameters, monitor, schedule, cancel, export, and import DataPipeline items. Use when working with .DataPipeline items via the fab CLI. |
 | `fabric-mcp` | fabric-cli | Microsoft Fabric MCP Server setup and usage — provides AI agents with access to Fabric public APIs, item definitions, OneLake data operations, and best-practice guidance. Use when configuring the Fabric MCP Server for Claude Code or other AI clients. |
-| `checking-cloud-account` | studio-setup | Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Studio or Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough. |
+| `checking-cloud-account` | studio-setup | Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough. |
+| `installing-studio` | studio-setup | Use when a Vibedata install is ready to start because its prerequisites passed, or someone wants to start, watch, follow or check the progress of a running install (the Azure Marketplace today). |
+| `preparing-studio-install` | studio-setup | Use when someone wants to install, deploy, launch or set up Vibedata in their cloud (the Azure Marketplace today), at the start - finding existing installs, choosing the options, and checking or making every prerequisite before the install starts. |
+| `troubleshooting-studio-install` | studio-setup | Use when a Vibedata install failed or seems stuck, or someone wants an install's logs, why it failed, a support email, whether to Repair, or to clean up a failed or old install (the Azure Marketplace today). |
 | `dbt-fabric-patterns` | vibedata-dbt-skills | Practitioner-level dbt patterns for Microsoft Fabric. Covers materialization decisions, incremental model gotchas, snapshot strategies, selector/tag patterns, ref() chain rules, and Fabric-specific T-SQL quirks. Use when writing, reviewing, or debugging dbt models on Fabric. Also use when setting up dbt_project.yml configuration or CI/CD pipelines for dbt-fabric projects. |
 | `dbt-semantic-layer` | vibedata-dbt-skills | Define semantic models and MetricFlow metrics in dbt on Microsoft Fabric. Use when creating semantic model YAML, defining entities, dimensions, and measures, or configuring metric types. Also use when choosing between denormalized marts and semantic layer queries. |
 | `dbt-snapshot-scd2` | vibedata-dbt-skills | Implement SCD Type 2 snapshots in dbt on Microsoft Fabric. Use when building snapshot models, choosing between timestamp and check strategies, or handling Fabric-specific datetime2 quirks. Also use when tracking slowly changing dimensions or debugging snapshot drift. |

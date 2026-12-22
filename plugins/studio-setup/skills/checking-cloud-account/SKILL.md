@@ -1,9 +1,9 @@
 ---
 name: checking-cloud-account
-description: Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Studio or Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough.
+description: Use when someone wants to check or validate their Azure, AWS or Google Cloud (GCP) account for a Vibedata install, run a preflight, or asks whether their cloud is ready, what the install needs from their cloud admin, or whether their quota, roles or billing are enough.
 ---
 
-# Checking a cloud account for a Studio install
+# Checking a cloud account for a Vibedata install
 
 Read-only. Run the check script for the cloud, then explain what it found and who must act.
 The Cloud Installer's own checks stay the final word; these catch problems days earlier,
@@ -16,7 +16,7 @@ while fixes that need other teams can still be requested.
    - AWS: profile and region.
    - Google Cloud: project id and region, and three install choices that add permission tests when switched on (leaving them off tests fewer permissions):
      - Your own network (the install uses a network you already have): `--own-network`.
-     - An address list (only listed addresses may reach Studio, through Cloud Armor): `--address-list`.
+     - An address list (only listed addresses may reach Vibedata, through Cloud Armor): `--address-list`.
      - The free address (a free `cloud.goog` name instead of your own domain, so no Cloud DNS): `--free-address`.
    - Node size and count, if chosen (`--vm-size` / `--instance-type` / `--machine-type`, and `--nodes`).
 2. Make sure the right CLI is signed in to the right account. The user signs in; never ask for or handle a password or key. If the script reports not signed in, give the user the login command from its `commands` (when it has none, follow its `fix`) and wait. If your environment hides the user's CLI login (a sandbox that blocks `~/.aws`, `~/.azure` or `~/.config/gcloud`), ask the user to run the same command in their own terminal and paste the JSON output: it holds no secrets. Do not suggest loosening sandbox or permission settings to reach their credentials, and do not offer it as an option the user may choose: running the check in their own terminal is the only route. Do not work around a hidden login either: set no variable that points the CLI at the user's own configuration (`CLOUDSDK_CONFIG`, `AZURE_CONFIG_DIR`, `AWS_CONFIG_FILE`, `AWS_SHARED_CREDENTIALS_FILE`), and do not list or read those folders. The script makes every cloud read, so run no cloud CLI command yourself.
@@ -31,6 +31,10 @@ while fixes that need other teams can still be requested.
 
 - `FAIL` blocks the install. `WARN` works but needs attention. `UNKNOWN` means the read failed or was refused, so nothing is proven either way. When the check stops at sign-in or a result is UNKNOWN, do not answer "no" or "not yet" to whether the account is ready: say it could not be checked, and why. `MANUAL` cannot be checked from the CLI: relay who must confirm what.
 - Exit code: 0 clean, 1 any FAIL, 2 any UNKNOWN and no FAIL. Exit 0 means none of these checks found a blocker, not that the install will pass: the Cloud Installer checks more (Filestore and address quotas on Google Cloud, DNS, and others listed in the references).
+
+## Installing
+
+To install Vibedata from the Azure Marketplace, use the `preparing-studio-install` skill: it runs this check again with the install choices. This skill stays read-only.
 
 ## Rules
 

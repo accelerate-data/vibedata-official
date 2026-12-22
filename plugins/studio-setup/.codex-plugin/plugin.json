@@ -1,14 +1,14 @@
 {
   "name": "studio-setup",
-  "version": "0.1.0",
-  "description": "Read-only checks that an Azure, AWS or Google Cloud account is ready for a Studio install, run days ahead so fixes that need other teams start early.",
+  "version": "0.2.1",
+  "description": "Checks that an Azure, AWS or Google Cloud account is ready for a Vibedata install, and installs Vibedata from the Azure Marketplace with the Azure CLI: prerequisites for every option, a watched run, and a log zip and support email when it fails.",
   "author": {
     "name": "accelerate-data"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Studio Setup",
-    "shortDescription": "Check a cloud account is ready for a Studio install.",
+    "shortDescription": "Check a cloud account and install Vibedata from the Azure Marketplace.",
     "developerName": "Accelerate Data",
     "category": "Data Engineering",
     "capabilities": []
