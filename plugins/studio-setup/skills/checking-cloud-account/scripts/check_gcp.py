@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only check that a Google Cloud project is ready for a Studio install.
+"""Read-only check that a Google Cloud project is ready for a Vibedata install.
 
 Runs the core checks the Cloud Installer's wizard runs, from the operator's
 `gcloud` login, ahead of the install. It only reads. The one REST call
@@ -734,7 +734,7 @@ def check_machine_and_quota(
                 rid_m,
                 title_m,
                 FAIL,
-                f"{machine_type} does not suit Studio nodes: " + "; ".join(problems) + ".",
+                f"{machine_type} does not suit Vibedata nodes: " + "; ".join(problems) + ".",
                 f"Choose an x86_64 type with at least {MIN_VCPUS} vCPU and {MIN_MEMORY_GIB} GiB, not shared-core or accelerated (for example {DEFAULT_MACHINE_TYPE}).",
             )
         )
@@ -958,7 +958,7 @@ def _project(value: str) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only check that a Google Cloud project is ready for a Studio install."
+        description="Read-only check that a Google Cloud project is ready for a Vibedata install."
     )
     parser.add_argument("--project", required=True, type=_project, help="project id")
     parser.add_argument("--region", required=True, type=_name, help="region, for example us-central1")
@@ -992,7 +992,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--address-list",
         action="store_true",
-        help="the install limits who reaches Studio, so test the Cloud Armor permissions",
+        help="the install limits who reaches Vibedata, so test the Cloud Armor permissions",
     )
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of a table")
     return parser

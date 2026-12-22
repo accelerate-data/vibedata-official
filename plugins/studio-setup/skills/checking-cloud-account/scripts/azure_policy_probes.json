@@ -1,0 +1,573 @@
+{
+  "probes": [
+    {
+      "key": "resourceGroup",
+      "resource": "Resource group",
+      "type": "Microsoft.Resources/subscriptions/resourceGroups",
+      "apiVersion": "2024-03-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@"
+      }
+    },
+    {
+      "key": "networkSecurityGroup",
+      "resource": "Network security group",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "when": "buildsNetwork",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {}
+      }
+    },
+    {
+      "key": "virtualNetwork",
+      "resource": "Virtual network",
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "when": "buildsNetwork",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "addressSpace": {
+            "addressPrefixes": [
+              "10.10.0.0/16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "dataStorage",
+      "resource": "Data storage account",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "when": "noCustomerKey",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "FileStorage",
+        "sku": {
+          "name": "Premium_LRS"
+        },
+        "properties": {
+          "minimumTlsVersion": "TLS1_2",
+          "allowBlobPublicAccess": false,
+          "allowSharedKeyAccess": false,
+          "defaultToOAuthAuthentication": true,
+          "supportsHttpsTrafficOnly": true,
+          "publicNetworkAccess": "@@storagePublicNetworkAccess@@",
+          "networkAcls": {
+            "defaultAction": "Deny"
+          }
+        }
+      }
+    },
+    {
+      "key": "dataStorageKeyed",
+      "resource": "Data storage account",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "when": "customerKey",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "FileStorage",
+        "sku": {
+          "name": "Premium_LRS"
+        },
+        "identity": {
+          "type": "UserAssigned"
+        },
+        "properties": {
+          "minimumTlsVersion": "TLS1_2",
+          "allowBlobPublicAccess": false,
+          "allowSharedKeyAccess": false,
+          "defaultToOAuthAuthentication": true,
+          "supportsHttpsTrafficOnly": true,
+          "publicNetworkAccess": "@@storagePublicNetworkAccess@@",
+          "networkAcls": {
+            "defaultAction": "Deny"
+          },
+          "encryption": {
+            "keySource": "Microsoft.Keyvault"
+          }
+        }
+      }
+    },
+    {
+      "key": "protectedStorage",
+      "resource": "Protected store account",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "when": "noCustomerKey",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "StorageV2",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "properties": {
+          "minimumTlsVersion": "TLS1_2",
+          "allowBlobPublicAccess": false,
+          "allowSharedKeyAccess": false,
+          "defaultToOAuthAuthentication": true,
+          "supportsHttpsTrafficOnly": true,
+          "publicNetworkAccess": "@@storagePublicNetworkAccess@@",
+          "networkAcls": {
+            "defaultAction": "Deny"
+          }
+        }
+      }
+    },
+    {
+      "key": "protectedStorageKeyed",
+      "resource": "Protected store account",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "when": "customerKey",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "StorageV2",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "identity": {
+          "type": "UserAssigned"
+        },
+        "properties": {
+          "minimumTlsVersion": "TLS1_2",
+          "allowBlobPublicAccess": false,
+          "allowSharedKeyAccess": false,
+          "defaultToOAuthAuthentication": true,
+          "supportsHttpsTrafficOnly": true,
+          "publicNetworkAccess": "@@storagePublicNetworkAccess@@",
+          "networkAcls": {
+            "defaultAction": "Deny"
+          },
+          "encryption": {
+            "keySource": "Microsoft.Keyvault"
+          }
+        }
+      }
+    },
+    {
+      "key": "diskEncryptionSet",
+      "resource": "Disk encryption set",
+      "type": "Microsoft.Compute/diskEncryptionSets",
+      "apiVersion": "2024-03-02",
+      "when": "customerKey",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "identity": {
+          "type": "UserAssigned"
+        },
+        "properties": {
+          "encryptionType": "EncryptionAtRestWithCustomerKey",
+          "rotationToLatestKeyVersionEnabled": true
+        }
+      }
+    },
+    {
+      "key": "filesPrivateEndpoint",
+      "resource": "Private endpoint for data storage",
+      "type": "Microsoft.Network/privateEndpoints",
+      "apiVersion": "2024-05-01",
+      "when": "privateStorage",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "privateLinkServiceConnections": [
+            {
+              "properties": {
+                "groupIds": [
+                  "file"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "auditPrivateEndpoint",
+      "resource": "Private endpoint for the protected store",
+      "type": "Microsoft.Network/privateEndpoints",
+      "apiVersion": "2024-05-01",
+      "when": "privateStorage",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "privateLinkServiceConnections": [
+            {
+              "properties": {
+                "groupIds": [
+                  "blob"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "privateDnsZone",
+      "resource": "Private DNS zone",
+      "type": "Microsoft.Network/privateDnsZones",
+      "apiVersion": "2024-06-01",
+      "when": "privateStorage",
+      "content": {
+        "location": "global",
+        "tags": "@@tags@@"
+      }
+    },
+    {
+      "key": "vaultPrivateEndpoint",
+      "resource": "Private endpoint for the key vault",
+      "type": "Microsoft.Network/privateEndpoints",
+      "apiVersion": "2024-05-01",
+      "when": "privateInstall",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "privateLinkServiceConnections": [
+            {
+              "properties": {
+                "groupIds": [
+                  "vault"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "applicationGateway",
+      "resource": "Application Gateway",
+      "type": "Microsoft.Network/applicationGateways",
+      "apiVersion": "2024-05-01",
+      "when": "privateInstall",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "identity": {
+          "type": "UserAssigned"
+        },
+        "properties": {
+          "sku": {
+            "name": "Standard_v2",
+            "tier": "Standard_v2"
+          },
+          "sslPolicy": {
+            "policyType": "Predefined",
+            "policyName": "AppGwSslPolicy20220101"
+          }
+        }
+      }
+    },
+    {
+      "key": "vault",
+      "resource": "Key vault",
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "sku": {
+            "family": "A",
+            "name": "standard"
+          },
+          "enableRbacAuthorization": true,
+          "enablePurgeProtection": true
+        }
+      }
+    },
+    {
+      "key": "identities",
+      "resource": "Managed identities",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@"
+      }
+    },
+    {
+      "key": "publicAddress",
+      "resource": "Public IP address",
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard"
+        },
+        "properties": {
+          "publicIPAllocationMethod": "Static"
+        }
+      }
+    },
+    {
+      "key": "cluster",
+      "resource": "Kubernetes cluster",
+      "type": "Microsoft.ContainerService/managedClusters",
+      "apiVersion": "2024-09-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "identity": {
+          "type": "UserAssigned"
+        },
+        "properties": {
+          "agentPoolProfiles": [
+            {
+              "name": "system",
+              "mode": "System",
+              "osType": "Linux",
+              "type": "VirtualMachineScaleSets",
+              "count": "@@nodeCount@@",
+              "vmSize": "@@vmSize@@",
+              "tags": "@@tags@@"
+            }
+          ],
+          "oidcIssuerProfile": {
+            "enabled": true
+          },
+          "securityProfile": {
+            "workloadIdentity": {
+              "enabled": true
+            }
+          },
+          "networkProfile": {
+            "networkPlugin": "azure",
+            "networkPluginMode": "overlay",
+            "networkPolicy": "azure"
+          }
+        }
+      }
+    },
+    {
+      "key": "nodeResourceGroup",
+      "resource": "Node resource group (created by AKS)",
+      "type": "Microsoft.Resources/subscriptions/resourceGroups",
+      "apiVersion": "2024-03-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@"
+      }
+    },
+    {
+      "key": "nodeScaleSet",
+      "resource": "Node scale set (created by AKS)",
+      "type": "Microsoft.Compute/virtualMachineScaleSets",
+      "apiVersion": "2024-07-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "@@vmSize@@",
+          "capacity": "@@nodeCount@@"
+        }
+      }
+    },
+    {
+      "key": "nodeDisk",
+      "resource": "Managed disk (created by AKS)",
+      "type": "Microsoft.Compute/disks",
+      "apiVersion": "2024-03-02",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "StandardSSD_LRS"
+        },
+        "properties": {
+          "encryption": {
+            "type": "@@diskEncryptionType@@"
+          }
+        }
+      }
+    },
+    {
+      "key": "loadBalancer",
+      "resource": "Load balancer (created by AKS)",
+      "type": "Microsoft.Network/loadBalancers",
+      "apiVersion": "2024-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard"
+        }
+      }
+    },
+    {
+      "key": "frontDoor",
+      "resource": "Azure Front Door profile",
+      "type": "Microsoft.Cdn/profiles",
+      "apiVersion": "2024-02-01",
+      "when": "publicEntrance",
+      "content": {
+        "location": "global",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard_AzureFrontDoor"
+        }
+      }
+    },
+    {
+      "key": "firewallPolicy",
+      "resource": "Front Door firewall policy",
+      "type": "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies",
+      "apiVersion": "2024-02-01",
+      "when": "restrictsEdge",
+      "content": {
+        "location": "global",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard_AzureFrontDoor"
+        },
+        "properties": {
+          "policySettings": {
+            "enabledState": "Enabled",
+            "mode": "Prevention"
+          }
+        }
+      }
+    },
+    {
+      "key": "installerNetwork",
+      "resource": "Installer network",
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "addressSpace": {
+            "addressPrefixes": [
+              "10.255.255.0/26"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "installerAddress",
+      "resource": "Installer outbound address",
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard"
+        },
+        "properties": {
+          "publicIPAllocationMethod": "Static"
+        }
+      }
+    },
+    {
+      "key": "installerNat",
+      "resource": "Installer NAT gateway",
+      "type": "Microsoft.Network/natGateways",
+      "apiVersion": "2024-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "sku": {
+          "name": "Standard"
+        }
+      }
+    },
+    {
+      "key": "installerIdentity",
+      "resource": "Installer identity",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@"
+      }
+    },
+    {
+      "key": "stateStorage",
+      "resource": "Installer state storage account",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "StorageV2",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "properties": {
+          "minimumTlsVersion": "TLS1_2",
+          "allowBlobPublicAccess": false,
+          "allowSharedKeyAccess": false,
+          "defaultToOAuthAuthentication": true,
+          "supportsHttpsTrafficOnly": true,
+          "publicNetworkAccess": "Enabled",
+          "networkAcls": {
+            "defaultAction": "Deny"
+          }
+        }
+      }
+    },
+    {
+      "key": "installerContainer",
+      "resource": "Installer container",
+      "type": "Microsoft.ContainerInstance/containerGroups",
+      "apiVersion": "2023-05-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "properties": {
+          "osType": "Linux",
+          "sku": "Standard"
+        }
+      }
+    },
+    {
+      "key": "installerScript",
+      "resource": "Install watcher script",
+      "type": "Microsoft.Resources/deploymentScripts",
+      "apiVersion": "2023-08-01",
+      "when": "always",
+      "content": {
+        "location": "@@region@@",
+        "tags": "@@tags@@",
+        "kind": "AzureCLI"
+      }
+    }
+  ]
+}

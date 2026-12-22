@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only check that an AWS account is ready for a Studio install.
+"""Read-only check that an AWS account is ready for a Vibedata install.
 
 Runs the same core checks the Cloud Installer runs in its wizard, from the
 operator's AWS CLI login, ahead of the install. It only reads.
@@ -623,7 +623,7 @@ def check_instance_type(
                 rid,
                 title,
                 FAIL,
-                f"{instance_type} does not suit Studio nodes: " + "; ".join(problems) + ".",
+                f"{instance_type} does not suit Vibedata nodes: " + "; ".join(problems) + ".",
                 f"Choose an x86_64 type with at least {MIN_VCPUS} vCPU and {MIN_MEMORY_GIB} GiB, not burstable, "
                 f"accelerated or Graviton (for example {DEFAULT_INSTANCE_TYPE}).",
             )
@@ -923,7 +923,7 @@ def run_checks(args: argparse.Namespace, runner: Runner, http: Http) -> Report:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only check that an AWS account is ready for a Studio install."
+        description="Read-only check that an AWS account is ready for a Vibedata install."
     )
     parser.add_argument("--profile", help="AWS CLI profile (default: the CLI's default credentials)")
     parser.add_argument("--region", required=True, help="AWS region, for example us-east-1")

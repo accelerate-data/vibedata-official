@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only check that an Azure subscription is ready for a Studio install.
+"""Read-only check that an Azure subscription is ready for a Vibedata install.
 
 Mirrors the checks the Marketplace form and the Cloud Installer run, so a
 problem that needs another team surfaces days before the install. It calls
@@ -12,11 +12,11 @@ Exit code: 0 no FAIL/UNKNOWN, 1 any FAIL, 2 any UNKNOWN and no FAIL.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from collections.abc import Callable
 
+import azure_options as options
 from _common import (
     FAIL,
     MANUAL,
@@ -28,7 +28,6 @@ from _common import (
     Report,
     Result,
     Runner,
-    cli_json,
     cmd,
     collect_pages,
     emit,
@@ -38,8 +37,8 @@ from _common import (
     unknown_from,
     urllib_http,
 )
+from azure_options import ARM, az, az_rest
 
-ARM = "https://management.azure.com"
 # Pages of the permissions API read before the answer is reported as incomplete.
 MAX_PAGES = 20
 
@@ -149,6 +148,59 @@ MAY_NOT_BUY = {
     "msdndevtest": "an MSDN / Visual Studio dev-test subscription, whose credit cannot pay for Marketplace offers",
 }
 CAN_BUY = {"payasyougo", "enterpriseagreement"}
+
+
+# Each control of deploy/marketplace/azure/createUiDefinition.json that reads Azure or refuses
+# a value, and the check here that does the same. `input:` rules run in the install skill's
+# form_contract.validate. tests/structural/studio-setup-form-parity.test.ts keeps this complete.
+FORM_PARITY: dict[str, str] = {
+    **{
+        f"register{name}": "azure.providers.registered"
+        for name in (
+            "Compute",
+            "ContainerService",
+            "Network",
+            "Storage",
+            "KeyVault",
+            "ManagedIdentity",
+            "Cdn",
+        )
+    },
+    "skus": "azure.vm-size.offered",
+    "usages": "azure.quota.regional-vcpus",
+    "containerUsages": "azure.quota.container-instances",
+    "containerQuotaGate": "azure.quota.container-instances",
+    **{
+        name: "azure.size.pods-fit"
+        for name in (
+            "backendPods",
+            "frontendPods",
+            "lgtmVcpu",
+            "lgtmMemoryGb",
+            "postgresVcpu",
+            "postgresMemoryGb",
+            "obotMcpVcpu",
+            "obotMcpMemoryGb",
+        )
+    },  # fmt: skip
+    "subnets": "azure.network.subnet",
+    "caCertificate": "input: the root certificate is PEM and holds no private key",
+    "gatewayFeature": "azure.network.gateway-feature",
+    "gatewayFeatureGate": "azure.network.gateway-feature",
+    "vaultFacts": "azure.encryption.vault",
+    "keyFacts": "azure.encryption.key",
+    "keyName": "azure.encryption.key",
+    "identities": "azure.encryption.app-identity",
+    "applicationIdentity": "azure.encryption.app-identity",
+    "appIdentityFacts": "azure.encryption.app-identity-role",
+    "identityFacts": "azure.encryption.key-identity-role",
+    "vaultGrants": "azure.encryption.key-identity-role",
+    "operatorGrants": "azure.encryption.app-identity-role",
+    "policyAssignments": "azure.policy.restrictions",
+    "policyGate": "azure.policy.restrictions",
+    "scriptStorageCheck": "azure.policy.script-storage",
+    **{f"{probe['key']}Check": "azure.policy.restrictions" for probe in options.load_probes()["probes"]},
+}
 
 
 # ---------------------------------------------------------------------------
@@ -268,26 +320,6 @@ def offer_verdict(quota_id: str) -> tuple[str, str]:
 
 # ---------------------------------------------------------------------------
 # az access
-
-
-def az(runner: Runner, args: list[str], timeout: int = 120) -> object:
-    return cli_json(runner, ["az", *args, "--only-show-errors", "--output", "json"], timeout=timeout)
-
-
-def az_rest(runner: Runner, method: str, path: str, body: dict | None = None) -> object:
-    """`az rest`, refusing anything but a read.
-
-    Mirrors cli/cloud-installer/src/server/azure/read-only-policy.ts: GET, plus
-    the one POST that only evaluates Azure Policy and creates nothing.
-    """
-    method = method.lower()
-    policy_check = re.search(r"/providers/Microsoft\.PolicyInsights/checkPolicyRestrictions\?", path)
-    if method != "get" and not (method == "post" and policy_check):
-        raise ValueError(f"refusing a non-read call: {method.upper()} {path}")
-    args = ["rest", "--method", method, "--url", f"{ARM}{path}" if path.startswith("/") else path]
-    if body is not None:
-        args += ["--body", json.dumps(body)]
-    return az(runner, args)
 
 
 def location_key(location: str) -> str:
@@ -774,12 +806,8 @@ def check_providers(runner: Runner, sub_id: str, sets: list[dict] | None, report
         )
 
 
-def check_vm_size(runner: Runner, sub_id: str, location: str, size: str, report: Report) -> dict | None:
-    """Returns the size's facts when it is offered, for the quota checks."""
-    rid, title = "azure.vm-size.offered", "VM size offered here and suitable for nodes"
-    fix_read = (
-        "Ask a Contributor to confirm the size under Subscription > Usage + quotas, or pick another size."
-    )
+def region_skus(runner: Runner, sub_id: str, location: str) -> tuple[list, bool]:
+    """The region's Compute SKU rows, and whether the page cap cut the list short."""
     # `az vm list-skus` filters client-side after fetching the whole region and
     # takes minutes; the REST list answers in seconds. It is one large page.
     first = (
@@ -791,12 +819,22 @@ def check_vm_size(runner: Runner, sub_id: str, location: str, size: str, report:
         data = az_rest(runner, "get", token or first)
         data = data if isinstance(data, dict) else {}
         link = data.get("nextLink")
+        # `az rest` sends the user's token to the link, so it must stay on Azure Resource Manager.
         if link and not link.startswith(f"{ARM}/"):
             raise CliError("failed", "the SKU list continued to a host other than Azure Resource Manager")
         return data.get("value") or [], link
 
+    return collect_pages(fetch, MAX_PAGES)
+
+
+def check_vm_size(runner: Runner, sub_id: str, location: str, size: str, report: Report) -> dict | None:
+    """Returns the size's facts when it is offered, for the quota checks."""
+    rid, title = "azure.vm-size.offered", "VM size offered here and suitable for nodes"
+    fix_read = (
+        "Ask a Contributor to confirm the size under Subscription > Usage + quotas, or pick another size."
+    )
     try:
-        rows, capped = collect_pages(fetch, MAX_PAGES)
+        rows, capped = region_skus(runner, sub_id, location)
     except CliError as error:
         report.add(unknown_from(error, rid, title, f"Reading the VM sizes for {location}", fix_read))
         return None
@@ -840,7 +878,7 @@ def check_vm_size(runner: Runner, sub_id: str, location: str, size: str, report:
                 rid,
                 title,
                 FAIL,
-                f"{size} does not suit Studio nodes: " + "; ".join(problems) + ".",
+                f"{size} does not suit Vibedata nodes: " + "; ".join(problems) + ".",
                 f"Choose an x64 size with at least {MIN_VCPUS} vCPU and {MIN_MEMORY_GIB} GiB, not burstable, GPU or HPC (for example {DEFAULT_VM_SIZE}).",
             )
         )
@@ -1223,12 +1261,18 @@ def run_checks(args: argparse.Namespace, runner: Runner, http: Http | None = Non
         check_aci_quota(runner, sub_id, args.location, report)
         check_marketplace_policy_manual(report)
         check_script_storage_policy(runner, sub_id, args.location, report)
+        # The checks the Marketplace form runs on its other steps.
+        options.check_terms_accepted(runner, sub_id, args, report)
+        options.check_pods_fit(args, facts, args.nodes, report)
+        options.check_network(runner, sub_id, args, report)
+        options.check_customer_key(runner, sub_id, args, report)
+        options.check_policy_restrictions(runner, sub_id, args, report)
     return report
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only check that an Azure subscription is ready for a Studio install.",
+        description="Read-only check that an Azure subscription is ready for a Vibedata install.",
     )
     parser.add_argument("--subscription", help="subscription id or name (default: the one `az` has selected)")
     parser.add_argument("--location", required=True, help="Azure region, for example southeastasia")
@@ -1252,8 +1296,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="installer route: an existing resource group the install will use (checks rights there, "
         "not the right to create a group)",
     )
+    add_option_flags(parser)
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of a table")
     return parser
+
+
+def add_option_flags(parser: argparse.ArgumentParser) -> None:
+    """The Marketplace form's other choices, so the check covers them as the form does."""
+    group = parser.add_argument_group("Marketplace choices (defaults are the form's)")
+    group.add_argument("--plan", dest="plan_name", default=options.DEFAULT_PLAN, help="Marketplace plan")
+    group.add_argument(
+        "--access", choices=["public", "private"], default="public", help="public or private install"
+    )
+    group.add_argument(
+        "--network-mode", choices=["new", "existing"], default="new", help="new network or your own subnet"
+    )
+    group.add_argument("--subnet", help="your own cluster subnet's full Azure id")
+    group.add_argument(
+        "--gateway-subnet", help="private install: the Application Gateway subnet's full Azure id"
+    )
+    group.add_argument("--network-identity", help="own subnet: the network identity's full Azure id")
+    group.add_argument("--storage-connectivity", choices=["restricted", "private"], default="restricted")
+    group.add_argument(
+        "--studio-allowed-cidrs", default="", help="comma-separated address ranges allowed to reach Vibedata"
+    )
+    group.add_argument("--customer-key-vault", help="your own key: the Key Vault's full Azure id")
+    group.add_argument("--customer-key-name", help="your own key: the RSA key's name")
+    group.add_argument("--key-identity", help="your own key: the key identity's full Azure id")
+    group.add_argument("--app-identity", help="your own key: the application identity's full Azure id")
+    group.add_argument(
+        "--tag", action="append", default=[], metavar="NAME=VALUE", help="a tag on every resource"
+    )
+    pods = options.sizing.DEFAULT_PODS
+    group.add_argument("--backend-pods", type=int, default=pods.backend_pods)
+    group.add_argument("--frontend-pods", type=int, default=pods.frontend_pods)
+    for name, size in (("lgtm", pods.lgtm), ("postgres", pods.postgres), ("obot-mcp", pods.obot_mcp)):
+        group.add_argument(f"--{name}-vcpu", type=float, default=size.vcpu)
+        group.add_argument(f"--{name}-memory-gb", type=float, default=size.memory_gb)
 
 
 def main(argv: list[str] | None = None, runner: Runner | None = None, http: Http | None = None) -> int:
