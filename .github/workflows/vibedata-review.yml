@@ -1,0 +1,132 @@
+# Domain PR AI review (docs/design/domain-pr-ai-review R1, R2, R6, R7; VD-9166). A pull request in a Domain repo gets one AI review
+# per commit: `APPROVE` or `COMMENT`, never `REQUEST_CHANGES`, posted as `github-actions[bot]`. The review is its own workflow and not
+# an engine check, so a model's opinion never turns `ci / verdict` red. The runner (`vibedata-domain-ci ai-review`) reads the pull
+# request through GitHub's API and never checks out or runs its code.
+#
+# Called by the Domain's `.github/workflows/vibedata-review.yml`, a stub that `/install-ci` writes from the package's
+# `review.yml` template:
+#
+#   on: { pull_request: { types: [opened, synchronize, reopened, ready_for_review] } }
+#   jobs:
+#     config: <reads LLM_API_KEY_VAR at the base commit>
+#     review:
+#       uses: accelerate-data/vibedata-official/.github/workflows/vibedata-review.yml@domain-ci/vX.Y.Z
+#       secrets:
+#         LLM_API_KEY: ${{ secrets[needs.config.outputs.llm_api_key] }}
+#
+# The base commit's `.workflow/ci-config.yml` names the endpoint and the model, and the base commit's `requirements.txt` pins the
+# engine, so a pull request can redirect neither the key, the endpoint nor the reviewer's code (R6). A fork's pull request is
+# skipped by the caller and receives no Secret anyway; a same-repository pull request with a blank Secret gets a notice from the
+# command and no review (R2, R9). Nothing here fails the job on a missing configuration.
+name: Domain PR AI review
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Runner label every job runs on; GitHub-hosted ubuntu-latest unless the Domain's caller names another.
+        type: string
+        default: ubuntu-latest
+    secrets:
+      # The caller passes it by the name `LLM_API_KEY_VAR` gives, read at the base commit. Optional: a caller without the Secret
+      # gets the missing-configuration notice rather than a startup failure.
+      LLM_API_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  VIBEDATA_RELEASE: "2.0.0rc1"
+
+jobs:
+  config:
+    name: config
+    runs-on: ${{ inputs.runner }}
+    permissions:
+      contents: read
+    outputs:
+      llm_api_url: ${{ steps.read.outputs.LLM_API_URL }}
+      llm_model: ${{ steps.read.outputs.LLM_MODEL }}
+    steps:
+      # The base commit's file only: the pull request's own copy never names the endpoint or the model.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .workflow/ci-config.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      # sed, as the CI caller does: no install, no Vibedata code. A missing file or key gives an empty value, which the command's
+      # gate reports as a notice.
+      - id: read
+        run: |
+          for key in LLM_API_URL LLM_MODEL; do
+            value=$(sed -n -E "s/^${key}:[[:space:]]*[\"']?([^\"'#[:space:]]*).*/\1/p" .workflow/ci-config.yml 2>/dev/null | head -n 1 || true)
+            echo "${key}=${value}" >> "$GITHUB_OUTPUT"
+          done
+
+  review:
+    name: review
+    needs: config
+    runs-on: ${{ inputs.runner }}
+    # Up to three model calls (main, one repair, one batched verify) with retries, plus the GitHub reads and the post.
+    timeout-minutes: 15
+    permissions:
+      contents: read # the checkout of the base commit's requirements
+      pull-requests: write # the review and its inline comments
+    steps:
+      # The engine is installed from the base commit's requirements.txt, never pull-request code.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      # Only the engine: the reviewer needs the standard library, not the Domain's dbt and platform packages.
+      - id: vd-python
+        run: python -c 'import sys; print("version=%d.%d" % sys.version_info[:2])' >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: "0.9.30"
+          enable-cache: true
+          ignore-nothing-to-cache: true
+          prune-cache: false
+          cache-dependency-glob: |
+            requirements.txt
+            ci-requirements.txt
+          cache-suffix: python-${{ steps.vd-python.outputs.version }}
+      - run: |
+          ci=$(grep -Ei '^[[:space:]]*vibedata[-_.]domain[-_.]ci([^A-Za-z0-9_.-]|$)' ci-requirements.txt 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' || true)
+          if [ -z "$ci" ]; then
+            echo "::error title=ci-requirements.txt::ci-requirements.txt has no vibedata-domain-ci line; ci / verdict installs the engine at the version that line pins."
+            exit 1
+          fi
+          yaml=$(grep -hEi '^[[:space:]]*py[-_.]?yaml([^A-Za-z0-9_.-]|$)' requirements.txt ci-requirements.txt 2>/dev/null | head -n 1 | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' || true)
+          uv pip install --system --no-deps "$ci" "${yaml:-pyyaml}"
+      # A base still pinned to a release without `ai-review` has no such command: say so and pass.
+      - id: available
+        name: Check that the pinned engine has the reviewer
+        run: |
+          rc=0
+          err=$(vibedata-domain-ci ai-review --help 2>&1 > /dev/null) || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ] && printf '%s' "$err" | grep -q "invalid choice"; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=AI review::The engine pinned in requirements.txt at the base commit has no ai-review command; bump vibedata-domain-ci to a release that has it. No review was posted."
+          else
+            printf '%s\n' "$err" >&2
+            echo "::error title=AI review::vibedata-domain-ci could not run (exit $rc); the error is above."
+            exit 1
+          fi
+      # The pull request is read from GITHUB_EVENT_PATH and the GitHub API, never interpolated into shell. The key reaches this
+      # step's environment only, and the command never prints it.
+      - name: Review the pull request
+        if: steps.available.outputs.present == 'true'
+        env:
+          LLM_API_URL: ${{ needs.config.outputs.llm_api_url }}
+          LLM_MODEL: ${{ needs.config.outputs.llm_model }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vibedata-domain-ci ai-review
