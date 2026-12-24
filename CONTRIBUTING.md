@@ -54,6 +54,12 @@ Follow the README-first principle: update the README before or alongside code ch
 
 For plugins and extensions, see the [Plugin Marketplace](https://github.com/accelerate-data/plugin-marketplace).
 
+## Theme releases
+
+1. Merge the theme change with the catalog regenerated and the theme checks passing.
+2. Tag the merged commit with the next `themes-vN` tag. Never move a published tag: installs cache the ref they fetched. A correction is a new tag.
+3. Point `VIBEDATA_THEMES_REF` at the new tag, or ship a release that raises the default. On an existing install, invalidate the cached clone first.
+
 ## Questions
 
 Open an issue or reach out to the maintainers if anything is unclear.
