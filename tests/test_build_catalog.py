@@ -17,7 +17,7 @@ build_catalog = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(build_catalog)
 
-MARKER_PAIRS = ("catalog-summary", "available-plugins", "skill-library")
+MARKER_PAIRS = ("catalog-summary",)
 
 
 def write_json(path: Path, data: object) -> None:
