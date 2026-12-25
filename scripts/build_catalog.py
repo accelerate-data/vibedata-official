@@ -409,34 +409,7 @@ def render_readme_blocks(catalog: dict[str, Any]) -> dict[str, str]:
         ["MCP servers", len(e["mcp"]), "[catalog/mcp.md](catalog/mcp.md)"],
     ]
     summary = page_free_table(["Catalog", "Entries", "Browse"], summary_rows)
-    plugins = page_free_table(
-        ["Plugin", "What it does", "License", "Install"],
-        [
-            [
-                f"`{p['name']}`",
-                table_cell(p["description"]),
-                table_cell(p["license"]),
-                f"`{p['install']}`",
-            ]
-            for p in e["plugins"]
-        ],
-    )
-    skills = page_free_table(
-        ["Skill", "Bundle", "What it encodes"],
-        [
-            [
-                f"`{s['name']}`",
-                table_cell(s["plugin"] or "Skill Library"),
-                table_cell(s["description"]),
-            ]
-            for s in e["skills"]
-        ],
-    )
-    return {
-        "catalog-summary": summary,
-        "available-plugins": plugins,
-        "skill-library": skills,
-    }
+    return {"catalog-summary": summary}
 
 
 def page_free_table(columns: list[str], rows: list[list[str]]) -> str:
