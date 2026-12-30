@@ -32,7 +32,7 @@ To see Vibedata at work, [try the sandbox](https://www.getvibedata.ai/sandbox) o
 | --- | --- | --- |
 | Plugins | 10 | [catalog/plugins.md](catalog/plugins.md) |
 | Skills | 18 | [catalog/skills.md](catalog/skills.md) |
-| Recipes | 163 | [catalog/recipes.md](catalog/recipes.md) |
+| Recipes | 205 | [catalog/recipes.md](catalog/recipes.md) |
 | Connector sources | 1 | [catalog/connectors.md](catalog/connectors.md) |
 | Themes | 9 | [catalog/themes.md](catalog/themes.md) |
 | MCP servers | 214 | [catalog/mcp.md](catalog/mcp.md) |
