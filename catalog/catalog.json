@@ -190,6 +190,13 @@
     ],
     "recipes": [
       {
+        "id": "access-drift-reconciliation",
+        "title": "Reconcile live grants, row policies and masks with the declared access, a person deciding to undo or declare each drift",
+        "pitch": "Find every grant, row policy and mask that differs from what you declared, decide to undo or declare each, then check they agree again.",
+        "area": "governance-cost",
+        "readiness": "supported"
+      },
+      {
         "id": "access-regression-gate",
         "title": "Gate each change on what every test role can see, failing it when what a role reads moves without approval",
         "pitch": "Fail a change that changes what a role can see without approval, before a reviewer has to spot it.",
@@ -316,10 +323,45 @@
         "readiness": "supported"
       },
       {
+        "id": "bulk-update-vibedata-users",
+        "title": "Add, change or remove Vibedata access for many people from one list",
+        "pitch": "Update many Vibedata users from one list, with a full preview before anything changes.",
+        "area": "governance-cost",
+        "readiness": "planned"
+      },
+      {
         "id": "business-event-fact",
         "title": "Build a business-event fact with auditable duplicate handling",
         "pitch": "Count business events with a defensible identity rule and an audit trail for every source row.",
         "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "catch-silent-source-meaning-change",
+        "title": "Catch a source column whose unit or meaning changed while tests pass, fix its handling and restate the figures in scope",
+        "pitch": "Catch a source column whose unit or meaning changed while it passed validation, fix its handling and restate the figures in scope.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "catch-up-missing-or-late-file-drop",
+        "title": "Hold file-drop reports while a delivery is missing or incomplete, then catch up with exactly-once proof",
+        "pitch": "Unless released, stop reports publishing a missing or incomplete period, raise the gap, and catch up late files with proof nothing was skipped or doubled.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
+        "id": "change-table-layout-to-cut-scans",
+        "title": "Change how a table is stored so its named queries scan less, results unchanged, or show that no layout earns it",
+        "pitch": "Store a table to match how it is queried, and show what every named query scans and takes before and after, with the same results.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "close-check-coverage-gaps-and-prune-stale-checks",
+        "title": "Close test and monitor coverage gaps across a dbt project, and prune the checks that no longer apply",
+        "pitch": "Know what your dbt checks cover, close the gaps that matter with checks proven to catch bad data, and remove the ones shown to be redundant, dead or outdated.",
+        "area": "data-quality",
         "readiness": "supported"
       },
       {
@@ -328,6 +370,20 @@
         "pitch": "Decide per audience what is visible, masked or hidden, write the access policy as code and, where applying is approved, show what each reads.",
         "area": "governance-cost",
         "readiness": "planned"
+      },
+      {
+        "id": "compare-llm-cost-save-model-choice",
+        "title": "Compare what the same agent work costs on different LLM models and save which one to use",
+        "pitch": "See what the same agent work costs on each LLM model, then save the choice where agents will read it.",
+        "area": "governance-cost",
+        "readiness": "planned"
+      },
+      {
+        "id": "consolidate-domain-memory",
+        "title": "Clean up a Domain's shared memory by merging duplicate facts and retiring disproved ones",
+        "pitch": "Keep the memory your whole Domain shares short, current and free of facts that later work proved wrong.",
+        "area": "governance-cost",
+        "readiness": "supported"
       },
       {
         "id": "consolidate-duplicate-source-extracts",
@@ -342,6 +398,13 @@
         "pitch": "Replace the routines that write one table with one incremental dbt model, proven against the approved legacy logic for each load mode.",
         "area": "transformation",
         "readiness": "planned"
+      },
+      {
+        "id": "consolidate-user-memory",
+        "title": "Clean up your own agent memory by merging duplicate facts and retiring disproved ones",
+        "pitch": "Keep what the agent remembers for you short and free of facts that later work proved wrong, and approve every change before it is made.",
+        "area": "governance-cost",
+        "readiness": "supported"
       },
       {
         "id": "cost-attribution-by-model-job",
@@ -428,6 +491,20 @@
         "readiness": "supported"
       },
       {
+        "id": "cut-alert-noise-and-give-every-check-an-owner",
+        "title": "Cut alert noise by grouping duplicate alerts, giving each one owner, and fixing or retiring flaky checks",
+        "pitch": "Turn a flood of check failures into one incident per problem with the team that owns it, and proof that real failures still show.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "cut-compute-cost-of-costliest-models",
+        "title": "Cut the build cost of the costliest and fastest-growing dbt models, output unchanged, with build time before and after",
+        "pitch": "Find the dbt models that cost most or grow fastest, make the picked ones cheaper to build, and prove output unchanged with build time before and after.",
+        "area": "governance-cost",
+        "readiness": "supported"
+      },
+      {
         "id": "database-tables-to-bronze",
         "title": "Load a database table set into bronze with a bounded incremental strategy and landed-data proof",
         "pitch": "Land a database's tables into bronze, each the way it changes, and reconcile each approved run against the source with a cause for every difference found.",
@@ -477,6 +554,13 @@
         "readiness": "supported"
       },
       {
+        "id": "erase-person-from-every-layer-with-proof",
+        "title": "Erase one person's data from every layer and prove nothing is left beyond the approved exceptions",
+        "pitch": "Take one erasure request through every layer, settle what later loads do with the person, and prove what is gone and what is not.",
+        "area": "governance-cost",
+        "readiness": "supported"
+      },
+      {
         "id": "event-resource-attribution",
         "title": "Build auditable event-to-resource attribution",
         "pitch": "Explain who or what is responsible for each event, with evidence and totals that survive attribution joins.",
@@ -484,10 +568,24 @@
         "readiness": "supported"
       },
       {
+        "id": "explain-and-fix-changed-past-metric-value",
+        "title": "Explain why a governed metric changed for a past period, and fix the change where it was wrong",
+        "pitch": "Find what moved a past figure of a governed metric, measure each cause, and fix only the changes that were wrong.",
+        "area": "semantic-layer",
+        "readiness": "supported"
+      },
+      {
         "id": "explain-report-number-differences",
         "title": "Explain why two reports differ on one measure, with each cause measured and closed to the gap",
         "pitch": "Show which filter, definition or grain makes two reports disagree, with every cause measured and closed to the gap.",
         "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "extend-dated-objects-before-new-period",
+        "title": "Extend date tables before a new period starts and raise an issue for each rule or target that runs out",
+        "pitch": "Find what runs out before the new period starts, extend the date tables by an approved rule, and give every missing target or rate an owner.",
+        "area": "transformation",
         "readiness": "supported"
       },
       {
@@ -509,6 +607,13 @@
         "title": "Load a recurring file drop into bronze with file-completeness and schema controls",
         "pitch": "Land a recurring file drop into bronze so a rerun duplicates nothing, with completeness checks, a schema contract and a status for each expected delivery.",
         "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
+        "id": "fill-missing-owners-and-fix-stale-descriptions",
+        "title": "Fill missing owners and descriptions on published dbt models, and bring stale ones back in line with the SQL",
+        "pitch": "Give the published dbt models in scope an owner and a description people can trust, with each correction proven.",
+        "area": "data-quality",
         "readiness": "supported"
       },
       {
@@ -596,11 +701,88 @@
         "readiness": "supported"
       },
       {
+        "id": "fix-contract-violation-after-load",
+        "title": "Fix a published table that broke its data contract on a load, warn its consumers and prove the next load holds",
+        "pitch": "Settle each contract violation as wrong data, wrong model or outdated contract, fix it, warn the consumers and prove the next load holds.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-dbt-project-structure-violations",
+        "title": "Fix the dbt structure violations that matter with outputs unchanged, and give every other finding an owned outcome",
+        "pitch": "Turn a wall of dbt structure warnings into fixes that change no published number, and a short list of findings someone owns.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-dlt-load-after-source-change",
+        "title": "Fix a dlt API load after a source structure change, prove recovery and consumers off production, flag the next change",
+        "pitch": "Find what the source changed, fix the dlt load, prove in an approved non-production run the approved reports are right again and get warned next time.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
         "id": "fix-failed-dbt-run",
         "title": "Find why a dbt run failed and ship the fix, or escalate the cause with evidence",
         "pitch": "Trace a failed dbt run to its cause and open a fix pull request for review, or hand the cause to its owner with the evidence.",
         "area": "orchestration",
         "readiness": "supported"
+      },
+      {
+        "id": "fix-incremental-load-missing-source-deletes",
+        "title": "Fix an incremental load that misses source deletes, and correct the tables and reports it feeds",
+        "pitch": "Correct the rows an incremental load kept after the source deleted them, and carry later deletes without acting on a source read found to be bad.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-pipeline-failures-from-inbox",
+        "title": "Turn pipeline failures in the Inbox into one Intent for each pipeline that ends in a fix pull request or a report",
+        "pitch": "Turn each failing pipeline in your Inbox into one Intent that finds the cause, waits for your approval, and opens a tested fix or a report.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-runtime-growth-against-baseline",
+        "title": "Fix a model that slowed without more data, output kept as approved, run time measured against baseline, or escalate it",
+        "pitch": "Find the model that slowed down without more data, fix the cause with output unchanged as approved and measure its run time against baseline, or escalate it.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-stale-data-at-its-source-stage",
+        "title": "Find the stage where stale data starts, fix what the repository owns, prove it current, or escalate with evidence",
+        "pitch": "Find each stage where stale data starts, fix what the repository owns, show what is then current and hand the rest to its owner with evidence.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-volume-anomaly-after-successful-load",
+        "title": "Find why a count or total moved after loads that succeeded, reconcile it, then open a fix pull request or escalate",
+        "pitch": "Trace a count or total that moved after green loads to its cause where evidence allows, reconcile it, and open a fix or hand it to its owner.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "fix-wrong-or-missing-rows-for-a-user",
+        "title": "Find why row security gives a user too few, too many or no rows, and open a fix pull request or escalate the cause",
+        "pitch": "Trace a user's wrong or missing rows to the rule or record behind them, then open a fix for review or hand the cause to its owner.",
+        "area": "governance-cost",
+        "readiness": "supported"
+      },
+      {
+        "id": "forecast-deadline-breach-and-fix-top-contributor",
+        "title": "Forecast when a pipeline will miss its deadline, then fix the step driving the slip and re-project, or escalate it",
+        "pitch": "See when a pipeline will miss its deadline, then fix the step behind the slip and re-project the finish, or escalate it with evidence.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
+        "id": "governance-tag-driven-access-policies",
+        "title": "Tag columns, bind access policies to the tags, check tag defects and, where approved, show a new column covered",
+        "pitch": "Tag columns once, bind policies to the tags and, where applying is approved, show a new tagged column is covered with no new policy.",
+        "area": "governance-cost",
+        "readiness": "planned"
       },
       {
         "id": "governed-metrics-in-semantic-model",
@@ -659,6 +841,13 @@
         "readiness": "supported"
       },
       {
+        "id": "incident-postmortem-and-recurrence-check",
+        "title": "Close out a fixed incident with a postmortem and a check tested on its bad data where kept and on today's data",
+        "pitch": "Turn a shipped fix into a postmortem and a check that would have caught it, tested on the incident's own bad data where it is kept.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
         "id": "incremental-dbt-model-with-contract",
         "title": "Author an incremental dbt model with its contract and prove idempotency",
         "pitch": "Build an incremental dbt model with an enforced contract and show that a rerun or a re-delivery of records already applied leaves it unchanged.",
@@ -701,9 +890,23 @@
         "readiness": "supported"
       },
       {
+        "id": "keep-workloads-inside-capacity-budget",
+        "title": "Keep workloads inside their capacity or compute budget",
+        "pitch": "See which loads push a shared capacity over budget and whether they can meet their deadlines without a scale-up.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
         "id": "late-arriving-fact-keys-to-dbt",
         "title": "Resolve late-arriving facts and unseen dimension members in a dbt fact and list every line it cannot place",
         "pitch": "Prove a dbt fact puts late and unseen-member lines where the legacy load did, with each line it cannot place listed with its reason.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "legacy-mart-to-incremental-dbt",
+        "title": "Migrate a legacy data mart to incremental dbt and reconcile each in-scope table after every compared delivery",
+        "pitch": "Move a whole legacy mart to dbt that updates what each delivery changes, with every in-scope table checked against the old job after each compared delivery.",
         "area": "transformation",
         "readiness": "supported"
       },
@@ -743,6 +946,27 @@
         "readiness": "supported"
       },
       {
+        "id": "list-credentials-near-expiry",
+        "title": "List every credential, certificate and key your pipelines depend on, with its expiry date and owner",
+        "pitch": "See which passwords, keys and certificates your data pipelines depend on, when each one expires and who has to renew it.",
+        "area": "cloud-resources",
+        "readiness": "planned"
+      },
+      {
+        "id": "list-platform-roles-and-grants",
+        "title": "List who holds which role and grant on the data platform",
+        "pitch": "See who can reach your data, through which role, grant or group, whom the platform lets past row security, and which layers nobody could check.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
+        "id": "list-runtimes-near-end-of-support",
+        "title": "List every runtime close to its end of support, with the date and what runs on it",
+        "pitch": "See which runtimes on your data platform are close to losing vendor support, the date for each one, and which jobs and notebooks still depend on it.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
         "id": "logistics-fleet-utilization",
         "title": "Build fleet utilisation against explicit asset availability",
         "pitch": "Measure fleet use against defensible available asset time while keeping missing observations and maintenance evidence visible.",
@@ -754,6 +978,20 @@
         "title": "Build lane-day on-time transport performance with open trips and exceptions shown as approved",
         "pitch": "A lane-by-day on-time view built from trip events, with open trips, quiet lanes and unmeasurable records shown as approved.",
         "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "make-control-tables-recoverable",
+        "title": "Make a pipeline's control and config tables recoverable, with a restore proven through the next run",
+        "pitch": "Put a pipeline's watermarks, source lists and flags back after a bad change, and show the next runs skip and repeat nothing, or name what cannot be recovered.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
+        "id": "make-fabric-loads-visible-to-sql-and-bi",
+        "title": "Make freshly loaded Fabric tables visible to SQL and Power BI after each run, and prove they match",
+        "pitch": "End each Fabric run with a step that brings SQL and Power BI up to date and proves both match the Lakehouse.",
+        "area": "orchestration",
         "readiness": "supported"
       },
       {
@@ -869,6 +1107,13 @@
         "readiness": "planned"
       },
       {
+        "id": "move-dlt-load-to-new-api-version-before-retirement",
+        "title": "Move a dlt load to a new source API version before the old one retires, with each landed difference accounted for",
+        "pitch": "Move a dlt load to the new API version before the deadline, with every difference in what lands named and explained or flagged.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
         "id": "notebook-transformation-to-dbt",
         "title": "Convert a notebook transformation into a dbt model and prove parity",
         "pitch": "Retire a hand-run notebook by rebuilding its dataframe logic in dbt and proving the new models publish what the notebook did.",
@@ -967,6 +1212,13 @@
         "readiness": "planned"
       },
       {
+        "id": "platform-billing-and-query-history-to-bronze",
+        "title": "Land platform billing and query history as tables, kept for the approved period and checked against the platform",
+        "pitch": "Keep billing and query history as tables for as long as you approve, with each closed period checked against the platform and every gap reported.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
         "id": "point-in-time-training-dataset",
         "title": "Build a training dataset that uses only information available at prediction time",
         "pitch": "Training rows whose features see only what was known at prediction time, and a check that fails when a join looks ahead.",
@@ -1051,6 +1303,13 @@
         "readiness": "supported"
       },
       {
+        "id": "quarantine-and-reprocess-bad-delivery",
+        "title": "Hold a wrong-content file delivery out of reports, prepare its sender report, and reprocess the correction with proof",
+        "pitch": "Hold a delivery with wrong content out of reports, prepare a report for its sender, and reprocess the corrected file with proof that nothing else moved.",
+        "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
         "id": "readiness-gated-orchestration",
         "title": "Gate a consumer pipeline on upstream data readiness instead of a clock",
         "pitch": "Start the build when the data is ready, not when the clock says so, and fail loudly instead of building on partial data.",
@@ -1065,11 +1324,60 @@
         "readiness": "planned"
       },
       {
+        "id": "reconcile-source-and-landed-counts-to-issues",
+        "title": "Compare source and landed counts and totals on a schedule and raise one GitHub Issue for each drift",
+        "pitch": "Compare each source table with its landed copy on a schedule, and get one GitHub Issue for each count or total that drifts, with the figures.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "recover-failed-incremental-batches",
+        "title": "Recover the batches a failed incremental run left missing, partly written or doubled, with proof each holds records once",
+        "pitch": "Find the batches a failed incremental run left short, rerun them without a full refresh, and prove each holds its records once.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "refit-outgrown-incremental-window",
+        "title": "Re-fit an incremental model's outgrown load window and name the late data it no longer reaches",
+        "pitch": "Re-fit an incremental model whose window has outgrown its data, show what a normal run reads before and after, and name the late data it now misses.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "rekey-facts-left-on-unknown-member",
+        "title": "Re-key fact rows left on the unknown member, reconcile totals by member and flag a repeat",
+        "pitch": "Re-key fact rows stuck on the unknown member, or adjust or keep them as approved, prove the totals by member, and catch the next one.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "remove-leaver-access-keep-jobs",
+        "title": "Remove a leaver's platform access without stopping the jobs they own",
+        "pitch": "Find everything a leaver owns and can reach on the data platform, hand over their jobs first, then remove the access and check it is gone.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
+        "id": "remove-unused-platform-access",
+        "title": "Remove platform access that nobody has used, each with its owner's decision",
+        "pitch": "Check who still uses the access on a dated list, ask each owner to keep or remove what nobody used, and take away only what they approve.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
         "id": "restore-direct-lake-after-directquery-fallback",
         "title": "Restore Direct Lake mode on a semantic model that fell back to DirectQuery or failed to refresh",
         "pitch": "Name why a Direct Lake model fell back to DirectQuery, fix it, and show its queries running in Direct Lake again with independently checked values.",
         "area": "semantic-layer",
         "readiness": "planned"
+      },
+      {
+        "id": "restore-source-access-and-backfill-cursor-gap",
+        "title": "Fix a dlt API load that lost source access, backfill the window its cursor skipped, and surface the next failure",
+        "pitch": "Find why the API load lost access and which records it silently skipped, recover them with no duplicates, and make the next break visible.",
+        "area": "ingestion",
+        "readiness": "supported"
       },
       {
         "id": "retail-consignment-stock-liability",
@@ -1107,11 +1415,32 @@
         "readiness": "supported"
       },
       {
+        "id": "retime-colliding-scheduled-jobs",
+        "title": "Re-time scheduled jobs so no run overlaps its next run, a run it needs or a protected window, or report what cannot fit",
+        "pitch": "Re-time scheduled jobs so no run overlaps its next run, a run it needs, a protected window or a shared limit, over a full cycle, or say what won't fit.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
         "id": "retire-superseded-contract-version",
         "title": "Retire the old version of a published relation once every named consumer has moved to the new one",
         "pitch": "Retire the old version of a contract only when each named consumer is shown on the new one and nothing is left that still reads the old one.",
         "area": "transformation",
         "readiness": "planned"
+      },
+      {
+        "id": "retire-unread-models-sources-exposures",
+        "title": "Retire the dbt models, sources and exposures nothing reads, with evidence for each and compared outputs unchanged",
+        "pitch": "Remove the dbt models, sources and exposures nothing in the searched scope reads, with evidence for each and proof that the compared outputs are unchanged.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "retro-completed-intents-for-project-skills",
+        "title": "Run a retro on completed Intents and list the project skills to create",
+        "pitch": "Turn a set of finished Intents into a short, evidenced list of the project skills worth creating, or a clear answer that none is.",
+        "area": "governance-cost",
+        "readiness": "supported"
       },
       {
         "id": "reverse-engineer-semantic-model-from-dbt-marts",
@@ -1147,6 +1476,20 @@
         "pitch": "Drive row-level security from an entitlement table, write the policy as code and, where applying is approved, show what each test person reads.",
         "area": "governance-cost",
         "readiness": "planned"
+      },
+      {
+        "id": "run-production-jobs-as-service-identity",
+        "title": "Move production jobs from people's sign-ins to service identities",
+        "pitch": "Find every production job that runs as a person, move it to a service identity with the least access the platform allows, and prove that it still runs.",
+        "area": "data-platform",
+        "readiness": "planned"
+      },
+      {
+        "id": "run-restore-drill-for-unrebuildable-tables",
+        "title": "Run a restore drill for the tables that cannot be rebuilt from source",
+        "pitch": "Find the tables you could not rebuild, see whether each could be put back after a mistake, and time one restore into a separate, checked copy.",
+        "area": "data-quality",
+        "readiness": "supported"
       },
       {
         "id": "saas-mrr-waterfall-nrr",
@@ -1205,11 +1548,25 @@
         "readiness": "supported"
       },
       {
+        "id": "scheduled-runtime-health-review-to-issues",
+        "title": "Review the Domain's run health on a schedule and raise one GitHub Issue per finding",
+        "pitch": "Review the Domain's run health on a schedule and raise one GitHub Issue per finding, with its evidence, and none when the runs are healthy.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
         "id": "service-ticket-sla",
         "title": "Track ticket SLA attainment and backlog aging outside the vendor dashboard",
         "pitch": "See how every SLA number is computed and how old the open backlog was on any past day.",
         "area": "transformation",
         "readiness": "supported"
+      },
+      {
+        "id": "set-landing-lifecycle-rules-safely",
+        "title": "Set storage lifecycle rules on landing data with proof that no live table loses a file",
+        "pitch": "Cut the cost of old landing files without archiving or deleting a file that a live table still needs.",
+        "area": "cloud-resources",
+        "readiness": "planned"
       },
       {
         "id": "shared-calendar-fiscal-periods",
@@ -1247,6 +1604,13 @@
         "readiness": "supported"
       },
       {
+        "id": "split-build-into-criticality-tiers",
+        "title": "Split one monolithic build into criticality tiers, each with its own schedule and response route",
+        "pitch": "Split one all-or-nothing build into tiers, so a broken backlog table no longer stops or pages for the morning reports.",
+        "area": "orchestration",
+        "readiness": "supported"
+      },
+      {
         "id": "split-multi-table-procedure-to-dbt",
         "title": "Split a procedure that writes several tables into one dbt model per table, with parity for each",
         "pitch": "Turn one procedure that loads several tables into one dbt model per table, each with its own parity proof.",
@@ -1275,10 +1639,24 @@
         "readiness": "supported"
       },
       {
+        "id": "take-over-undocumented-pipeline",
+        "title": "Take over an undocumented pipeline by describing what it does today and holding that behaviour with tests",
+        "pitch": "Turn a pipeline nobody can explain into one with a checked description and tests that guard its next change.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
         "id": "telecom-cdr-usage",
         "title": "Land call-detail batches and aggregate them into subscriber-day usage with manifest completeness",
         "pitch": "Land call-detail batches and publish subscriber-day usage with batch completeness, day backing and visible restatement of late batches.",
         "area": "ingestion",
+        "readiness": "supported"
+      },
+      {
+        "id": "test-vendor-changes-before-switch-on",
+        "title": "Test Snowflake's pending behaviour changes against your models and raise issues for what differs",
+        "pitch": "Find out which models a Snowflake behaviour change will alter while you can still switch it off, with the differences raised as issues.",
+        "area": "transformation",
         "readiness": "supported"
       },
       {
@@ -1292,6 +1670,27 @@
         "id": "translate-engine-specific-sql-to-dbt",
         "title": "Translate a legacy query's engine-specific constructs into dbt and prove each matches or differs only as approved",
         "pitch": "Rebuild a legacy report's pivots, subtotals, hierarchies and keys in dbt and prove each matches the legacy query or differs only as approved.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "triage-failing-dbt-test",
+        "title": "Decide whether a failing dbt test catches bad data or the test or model is wrong, then fix it or handle the rows",
+        "pitch": "Decide whether a failing dbt test is catching bad data or is itself wrong, then fix the test or model, or handle and escalate the rows, with evidence.",
+        "area": "data-quality",
+        "readiness": "supported"
+      },
+      {
+        "id": "upgrade-dbt-and-clear-deprecations",
+        "title": "Upgrade dbt Core or its adapter with deprecations cleared or reported and an output parity report",
+        "pitch": "Move to a newer dbt with deprecations fixed at their source or reported, and a relation-by-relation report of what the upgrade changed.",
+        "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "upgrade-engine-keep-files-readable",
+        "title": "Upgrade the data engine or runtime with each reader's file access checked and an output parity report",
+        "pitch": "Upgrade the engine with a reader-by-reader file check and an output-by-output report of what the new version changed.",
         "area": "transformation",
         "readiness": "supported"
       },
@@ -1328,6 +1727,13 @@
         "title": "Rebuild an exported visual ETL mapping as dlt and dbt and prove parity",
         "pitch": "Rebuild a visual ETL mapping as dlt and dbt code, prove each output and reject path against its reference run, and specify the cutover.",
         "area": "transformation",
+        "readiness": "supported"
+      },
+      {
+        "id": "watch-pipeline-failures-to-inbox",
+        "title": "Watch scheduled pipelines and send each failing pipeline's cause and proposed fix to the Inbox",
+        "pitch": "Get one Inbox message for each failing pipeline, with the failed runs, the likely cause and a proposed fix, and none when nothing new failed.",
+        "area": "orchestration",
         "readiness": "supported"
       }
     ],
